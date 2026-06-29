@@ -19,12 +19,12 @@ divergence while preserving the same logarithmic (Voinov) law far from the line.
 This script integrates the lubrication/Voinov-limit angle equation on a
 log-spaced grid in the distance X from the contact line, for two cases:
 
-    no-slip :  d(theta^3)/d(ln X) = 3 Ca
-    slip    :  d(theta^3)/d(ln X) = 3 Ca * X / (X + ell_s)
+    no-slip :  d(theta^3)/d(ln X) = 9 Ca
+    slip    :  d(theta^3)/d(ln X) = 9 Ca * X / (X + ell_s)
 
-and plots theta^3(X) and the curvature |kappa(X)| = Ca / (X theta^2). The no-slip
-curvature blows up as X -> 0; the slip-regularised curvature saturates at a finite
-inner value; both recover the large-X Voinov logarithm outside the cutoff.
+and plots theta^3(X) and the curvature |kappa(X)| = 3 Ca / (X theta^2). The
+no-slip curvature blows up as X -> 0; the slip-regularised curvature saturates at
+a finite inner value; both recover the large-X Voinov logarithm outside the cutoff.
 
 Authors: Aman Bhargava, Vatsal Sanjay (CoMPhy Lab, Durham University).
 License: GPL-3.0.
@@ -53,17 +53,17 @@ def integrate() -> dict[str, np.ndarray]:
     x = np.geomspace(X_MIN, X_MAX, N)
     logx = np.log(x)
 
-    # No-slip: a constant 3 Ca per unit ln X -> Voinov logarithm; kappa -> inf.
-    theta3_start = 1.0 + 3.0 * CA * np.log(np.e * X_MIN)
-    theta3_no_slip = theta3_start + _cumtrapz(np.full_like(x, 3.0 * CA), logx)
+    # No-slip: a constant 9 Ca per unit ln X -> Voinov logarithm; kappa -> inf.
+    theta3_start = 1.0 + 9.0 * CA * np.log(np.e * X_MIN)
+    theta3_no_slip = theta3_start + _cumtrapz(np.full_like(x, 9.0 * CA), logx)
     theta_no_slip = theta3_no_slip ** (1.0 / 3.0)
-    kappa_no_slip = CA / (x * theta_no_slip**2)
+    kappa_no_slip = 3.0 * CA / (x * theta_no_slip**2)
 
     # Slip: the forcing rolls off below ell_s -> finite inner angle and curvature.
-    rhs_slip = 3.0 * CA * x / (x + SLIP_LENGTH)
+    rhs_slip = 9.0 * CA * x / (x + SLIP_LENGTH)
     theta3_slip = 1.0 + _cumtrapz(rhs_slip, logx)
     theta_slip = theta3_slip ** (1.0 / 3.0)
-    kappa_slip = CA / ((x + SLIP_LENGTH) * theta_slip**2)
+    kappa_slip = 3.0 * CA / ((x + SLIP_LENGTH) * theta_slip**2)
 
     return dict(
         x=x,
